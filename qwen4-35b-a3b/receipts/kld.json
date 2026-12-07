@@ -1,0 +1,40 @@
+{
+  "model": "kenwaylabs/Qwen4-35B-A3B-NVFP4-FP8-Attn",
+  "revision": "629eca1696ea76aa640a5aee0b5cd9945480eccf",
+  "drafter": "RadixArk/Qwen4-35B-A3B-Dflash2",
+  "drafter_revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7",
+  "recipe": "3patch",
+  "reference": "Qwen4-35B-A3B BF16",
+  "top_k": 20,
+  "positions": 4133,
+  "measured_utc": "2026-12-07T11:07:46+00:00",
+  "samples": [
+    {
+      "sample": 1,
+      "kld_nats": 0.024473,
+      "p99_nats": 0.3144,
+      "ppl_ratio": 1.00005,
+      "dnll": 5.2e-05,
+      "top1_agree_pct": 95.67
+    },
+    {
+      "sample": 2,
+      "kld_nats": 0.024691,
+      "p99_nats": 0.2869,
+      "ppl_ratio": 1.00107,
+      "dnll": 0.001074,
+      "top1_agree_pct": 95.96
+    },
+    {
+      "sample": 3,
+      "kld_nats": 0.024924,
+      "p99_nats": 0.2936,
+      "ppl_ratio": 0.99931,
+      "dnll": -0.000695,
+      "top1_agree_pct": 95.62
+    }
+  ],
+  "mean_kld_nats": 0.024696,
+  "mean_top1_agree_pct": 95.75,
+  "mean_ppl_ratio": 1.00014
+}

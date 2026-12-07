@@ -1,0 +1,63 @@
+recipe_version: "2"
+model: kenwaylabs/Qwen4-35B-A3B-NVFP4-FP8-Attn
+model_revision: 629eca1696ea76aa640a5aee0b5cd9945480eccf
+# sparkrun recipe: zero custom CUDA kernels, 3 SHA256-verified vLLM patches
+# (s1-c, w5-07-sync-fix, w5-02-split128) shipped in ./patches/ beside this file.
+# Start the server with `bash serve.sh` (it applies the patches), then benchmark it:
+#   sparkrun benchmark ./qwen4-35b-a3b.yaml --skip-run --solo --arena
+container: myllmbox/qwen4-35b-a3b-vllm@sha256:0ce8fa44f839e35f36d061eac777957f6a6a112efb13aace53304572237e6b34
+# The base image sets ENTRYPOINT ["vllm", "serve"]; clear it so shell commands run as written.
+executor_config:
+  entrypoint: ""
+max_nodes: 1
+metadata:
+  description: "Djordje Stojanovic: public 3-patch Qwen4-35B-A3B recipe (NVFP4 Marlin experts, FP8 attention + KV, DFlash2 K=7, split128 Humming/DeepGEMM dense, sync-free K=7) on a single NVIDIA DGX Spark / GB10."
+defaults:
+  port: 8000
+  host: 0.0.0.0
+  served_model_name: qwen
+  kv_cache_dtype: fp8
+  gpu_memory_utilization: 0.75
+  max_model_len: 262144
+  max_num_batched_tokens: 32768
+  max_num_seqs: 16
+env:
+  W5_DENSE_SPLIT: "128"
+  W5_NO_DEPTH_OBSERVE: "1"
+  VLLM_ENGINE_READY_TIMEOUT_S: "1800"
+  VLLM_MARLIN_USE_ATOMIC_ADD: "0"
+  TORCH_CUDA_ARCH_LIST: "12.1a"
+  FLASHINFER_CUDA_ARCH_LIST: "12.1a"
+  PYTORCH_CUDA_ALLOC_CONF: "expandable_segments:True"
+  MALLOC_MMAP_THRESHOLD_: "65536"
+  MALLOC_TRIM_THRESHOLD_: "131072"
+  VLLM_USE_RUST_FRONTEND: "1"
+  MBX_DEPTH_MODE: "off"
+  MBX_DEPTH_SYNCFREE: "1"
+  MBX_DFLASH_DRAFT_HEAD: "nvfp4"
+command: |
+  taskset -c 5-9,15-19 vllm serve {model} \
+    --revision {model_revision} \
+    --served-model-name {served_model_name} \
+    --host {host} \
+    --port {port} \
+    --trust-remote-code \
+    --moe-backend marlin \
+    --kv-cache-dtype {kv_cache_dtype} \
+    --attention-config.indexer_kv_dtype fp8 \
+    --engram-config '{"cpu_offload":false,"disk_offload":false}' \
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --max-num-batched-tokens {max_num_batched_tokens} \
+    --max-model-len {max_model_len} \
+    --max-num-seqs {max_num_seqs} \
+    --enable-chunked-prefill \
+    --enable-prefix-caching \
+    --disable-flashinfer-autotune \
+    --compilation-config '{"cudagraph_mode":"FULL_AND_PIECEWISE"}' \
+    --speculative-config '{"num_speculative_tokens": 7, "method": "dflash", "model": "RadixArk/Qwen4-35B-A3B-Dflash2", "revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7", "draft_sample_method": "probabilistic", "rejection_sample_method": "block", "kv_cache_dtype": "bfloat16", "quantization_config": {"targets": {"re:.*\\.mlp\\.(gate_up_proj|down_proj)$": "nvfp4_weight_only", "re:.*\\.fc$": "nvfp4_weight_only", "re:.*\\.self_attn\\.(qkv_proj|o_proj)$": "fp8_per_block"}}}' \
+    --tool-call-parser qwen4 \
+    --reasoning-parser qwen4 \
+    --enable-auto-tool-choice \
+    --override-generation-config '{"temperature":1.0,"top_p":0.95,"top_k":20,"min_p":0.0,"presence_penalty":0.0,"repetition_penalty":1.0}' \
+    --mamba-ssm-cache-dtype bfloat16 \
+    --block-size 2176

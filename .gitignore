@@ -1,0 +1,14 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# logs and caches
+*.log
+__pycache__/
+*.pyc
+.cache/
+.DS_Store
+Thumbs.db

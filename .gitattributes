@@ -1,0 +1,4 @@
+# The SHA-256 manifests cover these files byte for byte, so line endings must never change.
+* text=auto eol=lf
+*.diff -text
+*.png binary
