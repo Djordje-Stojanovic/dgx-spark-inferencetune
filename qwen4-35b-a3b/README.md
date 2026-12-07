@@ -110,6 +110,12 @@ Clean single GB10, `sparkrun 0.4.2`, `llama-benchy 0.4.0`, 104/104 tests, mean +
 | `pp2048` d=0 / `ctx_pp` 100K (c1) | **5,842 / 6,441** | 3,511 / not run | 5,147 / 5,269 |
 
 - **Quality vs BF16:** 0.0247 nats/token KLD, 95.75% top-1 agreement, 1.0001 PPL ratio. 4,133 positions, 3 live runs, official Qwen4 sampling (`T=1.0, top_p=0.95, top_k=20`). See [`kld.json`](receipts/kld.json).
+- **Extended 5-metric quality verification vs BF16** (fresh single GB10 running `bash serve.sh`, [`extended_quality.json`](receipts/extended_quality.json)):
+  - **BPB & PPL** (4,133 pos): BPB `0.2475` vs `0.2454` (`+0.0021`), PPL ratio `1.0049x` (`code 0.9948x`, `tool_json 0.9970x`).
+  - **Token Agreement:** Top-1 `95.57%` (`77.1%` of flips land on BF16 rank-2), BF16-top1 in top-5 **`99.93%`**, ground-truth Top-1 `83.72%` vs BF16 `83.81%` (`-0.10 pp`).
+  - **Tail-KLD & Calibration:** median KLD `0.00052`, mean `0.02407`, p95 `0.1206`, p99 `0.2835`; 15-bin ECE `0.02908` vs BF16 `0.02881` (`+0.00027`).
+  - **Tool-Grammar Drift & Probe:** pure JSON delimiters KLD `0.00791` (8x tighter than prose `0.06329`), `98.88%` top-1; **15/15 (100%)** OpenAI tool-call probe pass, **15/15** valid JSON.
+  - **Long-Context NIAH & 3-Needle RULER (100K-250K):** **16/16 (100%)** verbatim recovery (`3/3` multi-needle + `1/1` single-needle at 100K, 160K, 200K and 250K; `5,995-6,489` tok/s prefill, `85.8-128.0` tok/s decode).
 - **No quality shortcuts:** FP8 KV cache (2.65M tokens at 262K context), no 4-bit KV, no W4A4 experts.
 - **Variance:** draft acceptance changes with the prompt. The CSV includes `65K c1` at 105.4 +/- 24.3.
 
