@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-21T03:08:24.198411+00:00",
+  "model": "OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored",
+  "server_ids": [
+    "nano"
+  ],
+  "benchy": "0.4.1.dev1+ge9be34457",
+  "tokenizer": "bb66cead676098bc6293b9eb59607d44adbc06914674a707158dfd080996d7da",
+  "token_check": 6310,
+  "profile": "60af92c366df5f92b8e5f591fa7efde27a49bab7de26470d9cfd6deca7371e2a"
+}

@@ -1,0 +1,6 @@
+{
+  "positions": 8192,
+  "mean_kl_lower_bound": 0.045924873585299245,
+  "top1_agreement": 0.8939208984375,
+  "ppl_ratio": 1.019179935559486
+}

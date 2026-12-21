@@ -2,6 +2,11 @@
 
 Tuned, reproducible inference recipes for the NVIDIA DGX Spark. One folder per model.
 
+- [Mistral 5 Nano 95B (NemoChonk)](nemochonk-95b/) · **113.50 tok/s across 10 chats at 100K history each** · [chart](nemochonk-95b/benchmark.png) · [quality vs original Mistral](nemochonk-95b/#check-quality)
+- [Qwen4 35B A3B](qwen4-35b-a3b/) · launch commands and benchmark results
+
+## Qwen4 35B A3B
+
 The fastest public Qwen4-35B-A3B recipe on NVIDIA DGX Spark: **+62% decode** (100.2 tok/s c1, 284.2 c10), **+66% prefill** (5,842 tok/s), **+119% at 100K context** (85.0 tok/s c1, 196.7 c10), **2.65M FP8 KV cache** at **0.0247 KLD** vs BF16. Zero custom CUDA.
 
 ![Qwen4-35B-A3B on a single DGX Spark vs Spark Arena baselines](qwen4-35b-a3b/benchmark.png)
