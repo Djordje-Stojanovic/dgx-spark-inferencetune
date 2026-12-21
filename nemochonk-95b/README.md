@@ -4,9 +4,9 @@ Run [OpenUncensored's NemoChonk 95B-A7B](https://huggingface.co/OpenUncensored/N
 
 **113.50 tokens/s combined across ten chats, each with 100,000 tokens of history.** The [best matching Spark Arena entry](https://spark-arena.com/benchmark/sub1797139619142) averaged 73.68, so this run was 54% faster on that workload. The three batches delivered 112.45, 107.56 and 120.50 tokens/s. Generation excludes loading the histories, which took about 198 seconds to first token on average. Follow-up prompts took 10.9 seconds to first token.
 
-![Ten-chat generation speed by history length on one Spark](benchmark.png)
+![Mistral 5 Nano 95B long-context concurrent serving on one Spark](benchmark.png)
 
-The public build beat the comparison mean in **6 of 28 cases**. All six wins came with five or ten clients at 32,768 tokens of history or more. At zero history, ten chats reached 158.60 tokens/s against the leader’s 195.45. One chat reached 46.15 against 73.33. The public build omits the private LA-95 kernels. Every result here comes from the public build or its stated reference.
+The public build beat the comparison mean in **6 of 28 cases**. All six wins came with five or ten clients at 32,768 tokens of history or more. At zero history, ten chats reached 158.60 tokens/s against the leader’s 195.45. One chat reached 46.15 against 73.33. The public build omits the private LA-95 custom kernels (shown as the blue bar on the chart, still being tuned). Every table entry and receipt file here comes from the public build or its stated reference.
 
 | History per chat | 1 chat | 2 chats | 5 chats | 10 chats |
 | ---: | ---: | ---: | ---: | ---: |
