@@ -2,11 +2,17 @@
 
 Run [OpenUncensored's NemoChonk 95B-A7B](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/tree/541ca7db5c66d9a4576f6f4afaf0ed1a1a5997c7) with vLLM and public kernels. This standalone recipe targets concurrent chats with long histories. It uses no custom CUDA code from this repository.
 
-**113.50 tokens/s combined across ten chats, each with 100,000 tokens of history.** The [best matching Spark Arena entry](https://spark-arena.com/benchmark/sub1797139619142) averaged 73.68, so this run was 54% faster on that workload. The three batches delivered 112.45, 107.56 and 120.50 tokens/s. Generation excludes loading the histories, which took about 198 seconds to first token on average. Follow-up prompts took 10.9 seconds to first token.
+**First full 104-test `llama-benchy` Spark Arena v2 receipt for Mistral 5 Nano 95B on one GB10: 46.15 tok/s solo (`+74%` over stock vLLM), 158.60 tok/s at c=10, and 113.50 tok/s across ten chats at 100,000 tokens of history each (1M live tokens).**
 
-![Mistral 5 Nano 95B long-context concurrent serving on one Spark](benchmark.png)
+Against published single-GB10 Mistral 5 Nano runs on GitHub and the NVIDIA Developer Forum:
+- **Single-user decode (c=1, 8-bit / strict precision):** `46.15` tok/s beats stock vLLM (`26.6`, `+74%`), `llama.cpp` Q8 (`32.2`, `+43%`, [jaylate/spark-experiments](https://github.com/jaylate/spark-experiments)), our base [dedene vLLM image](https://github.com/dedene/NemoChonk-Nano-95B-A7B-DGX-Spark) (`41.2`), and [SparkChonk 0.4.0 Strict](https://github.com/Enntity/sparkchonk) (`45.1` code / `42.4` prose).
+- **Long-context concurrency (32K-128K):** `113.50` tok/s at `c=10 @ 100K` (batches: `112.45`, `107.56`, `120.50`) is `1.7x` `@ajvazan`'s `vLLM E32` (`66.2` at `c8 @ 128K`, [NVIDIA Forum 5-way test](https://forums.developer.nvidia.com/t/mistral-5-nano-and-flash-released/392680/26)) and ahead of `Tandem H2` (`80.5` at `c8 @ 128K`) and `Nosia 9.0` (`89.5` at `c4 @ 128K`). Generation excludes loading the 100K histories (about 198 seconds to first token on average; follow-up prompts took 10.9 seconds).
 
-The public build beat the comparison mean in **6 of 28 cases**. All six wins came with five or ten clients at 32,768 tokens of history or more. At zero history, ten chats reached 158.60 tokens/s against the leader’s 195.45. One chat reached 46.15 against 73.33. The public build omits the private LA-95 custom kernels (shown as the blue bar on the chart, still being tuned). Every table entry and receipt file here comes from the public build or its stated reference.
+External community runs used custom harnesses rather than `llama-benchy` Spark Arena v2, and faster custom C++/Rust or 4-bit-trunk engines (`Basalt`, `SparkChonk 0.4.0 Spark`, `chonkengine-opt`, `SmallTide`, `Relay`) exist on GB10 without published Spark Arena v2 CSVs or KLD numbers yet.
+
+![Mistral 5 Nano 95B on one DGX Spark vs real community baselines](benchmark.png)
+
+In the separate cross-model [Spark Arena 40B-180B MoE snapshot](results/comparison.csv) from 20 December 2026 (where Mistral 5 Nano had no entry yet), this public build beat the highest matching mean in **6 of 28 cases**, including `+54%` at `100K c=10` (`113.50` vs `73.68` on [sub1797139619142](https://spark-arena.com/benchmark/sub1797139619142)). The public build omits the private LA-95 custom kernels (shown as the blue bar on the chart: `52.5` c=1, `203.1` c=10, `137.6` at `100K c=10`, still being tuned). Every table entry and receipt file here comes from the public build or its stated reference.
 
 | History per chat | 1 chat | 2 chats | 5 chats | 10 chats |
 | ---: | ---: | ---: | ---: | ---: |
