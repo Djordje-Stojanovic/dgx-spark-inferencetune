@@ -20,6 +20,37 @@ The public build beat the comparison mean in **6 of 28 cases**. All six wins cam
 
 Combined generation tokens/s. Bold means above the snapshot’s best matching mean. Small differences can reverse on a repeat.
 
+## For Your AI Agent: Copy This
+
+```text
+Set up the public Mistral 5 Nano 95B (NemoChonk) recipe on my NVIDIA DGX Spark.
+Repo: https://github.com/Djordje-Stojanovic/dgx-spark-inferencetune (folder nemochonk-95b/)
+
+1. INSPECT FIRST. Change nothing yet. Run these and report what you find:
+   - uname -m && nvidia-smi --query-gpu=name --format=csv,noheader  (expect aarch64 and NVIDIA GB10)
+   - df -h ~                                                        (need >= 110 GB free; +64 GB if running quality.py)
+   - docker info | grep -i runtime                                  (need Docker with the NVIDIA runtime)
+   - command -v hf python3                                          (need Hugging Face CLI and Python 3.10+)
+   - ss -ltn | grep ':8000 '                                        (port 8000 must be free)
+
+2. STOP AND ASK ME. Do not download weights (63.29 GB) or build/start the container until I answer:
+   - Port: keep default 8000?
+   - Cache directory: keep default ~/.cache/nemochonk-gb10?
+   - Stop any other GPU inference container first if VRAM/unified memory is in use?
+
+3. AFTER I CONFIRM, ship it end to end:
+   - git clone https://github.com/Djordje-Stojanovic/dgx-spark-inferencetune.git
+   - cd dgx-spark-inferencetune/nemochonk-95b
+   - Run `bash serve.sh` (builds the pinned GB10 image, downloads & SHA-256 verifies the 7 files in weights.sha256, serves on 127.0.0.1:<PORT>).
+   - Wait until `curl -fsS http://127.0.0.1:<PORT>/health` returns HTTP 200.
+   - Verify: POST http://127.0.0.1:<PORT>/v1/chat/completions with model "nano", reasoning_effort "low", max_tokens 512, and "What is 19 times 21?". The answer must contain 399.
+   - Offer to run `bash benchmark.sh short` (or full `bash benchmark.sh`) and compare with results/results.csv.
+
+Rules: do not stop, remove or prune any container, image or cache already on the machine without asking.
+If a check fails, stop and show me the exact error.
+Done when /health returns 200 and the 19 * 21 check returns 399.
+```
+
 ## Run
 
 Use an ARM64 GB10 with its standard 20-core topology, Docker with NVIDIA GPU support, Python 3.10+, the Hugging Face CLI (`hf`) and about 110 GB free for the image, weights and caches. Allow another 64 GB to keep both checkpoints for the quality test. The scripts use the ten performance cores on a stock Spark. Stop other inference workloads first if they compete for unified memory.
