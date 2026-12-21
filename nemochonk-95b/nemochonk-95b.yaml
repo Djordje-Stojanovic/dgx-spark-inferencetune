@@ -1,0 +1,60 @@
+recipe_version: '2'
+model: mistralai/NemoChonk-Nano-95B-A7B-Preview
+model_revision: 8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07
+runtime: vllm-distributed
+max_nodes: 1
+container: vllm/vllm-openai@sha256:dcf6956985060928409ca5a818d8de1a0e40a3c907231ed7ebab1806f15e31e2
+metadata:
+  description: >-
+    Mistral 5 Nano 95B (NemoChonk) official stock checkpoint on 1x NVIDIA GB10,
+    0 custom CUDA: 120 MXFP8 dense + FP8 target head + NVFP4 draft-only head +
+    PR #24 parser cache + adaptive MTP (2 for c1-4, 1 for c5-10), 304K ctx.
+    Full recipe & patches: https://github.com/Djordje-Stojanovic/dgx-spark-inferencetune/tree/main/nemochonk-95b
+  model_dtype: mxfp4
+  num_layers: 72
+  num_kv_heads: 1
+  head_dim: 256
+  quantization: mxfp4
+  quant_bits: 5.32
+  kv_dtype: fp8
+  model_type: mistral_large5
+  model_max_len: 1048576
+  attention_layers: 8
+defaults:
+  port: 8000
+  host: 0.0.0.0
+  served_model_name: nano
+  gpu_memory_utilization: 0.75
+  max_model_len: 304640
+  max_num_batched_tokens: 8192
+  max_num_seqs: 10
+env:
+  HF_HUB_OFFLINE: '0'
+  VLLM_NO_USAGE_STATS: '1'
+  VLLM_ML5_FAST_MOE_ACT: '1'
+  VLLM_ML5_GDP_RECUR: '1'
+  VLLM_ML5_FUSED_MTP_GRAPH: '1'
+  VLLM_SPARK_DRAFT_HEAD_QUANT: '1'
+command: |
+  taskset -c 5-9,15-19 vllm serve {model} \
+    --revision {model_revision} \
+    --served-model-name {served_model_name} \
+    --host {host} \
+    --port {port} \
+    --config-format mistral \
+    --tokenizer-mode mistral \
+    --load-format mistral \
+    --tool-call-parser mistral \
+    --reasoning-parser mistral \
+    --enable-auto-tool-choice \
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes 17179869184 \
+    --max-model-len {max_model_len} \
+    --max-num-seqs {max_num_seqs} \
+    --max-num-batched-tokens {max_num_batched_tokens} \
+    --enable-prefix-caching \
+    --enable-chunked-prefill \
+    --kernel-config '{"linear_backend_per_quant":{"mxfp8":"b12x"}}' \
+    --quantization-config '{"targets":{"re:^language_model\\.model\\.layers\\.(0|1|2|4|5|6|8|9|10|11|13|14|15|16|18|19|20|21|23|24|25|26|28|29|30|31|33|34|35|37|38|39)\\.self_attn\\.(wqkv_gate|o_proj)$":"mxfp8","re:^language_model\\.model\\.layers\\.\\d+\\.mlp\\.routed_expert_(down|up)_proj$":"mxfp8","re:^language_model\\.lm_head$":"fp8_per_channel"}}' \
+    --speculative-config '{"method":"mtp","num_speculative_tokens":2,"num_speculative_tokens_per_batch_size":[[1,4,2],[5,10,1]],"draft_lm_head_quantization":"nvfp4"}' \
+    --override-generation-config '{"temperature":1.0,"top_p":1.0,"min_p":0.005,"max_new_tokens":65536}'

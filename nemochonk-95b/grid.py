@@ -1,5 +1,6 @@
 """Run the Spark Arena v2 schedule without posting anything."""
 import json
+import os
 import subprocess
 import sys
 import time
@@ -16,7 +17,7 @@ SCHEDULE = [
     (16384, 5), (100000, 1), (32768, 10), (16384, 2), (0, 2),
     (65535, 2), (4096, 1), (100000, 10),
 ]
-MODEL = "OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored"
+MODEL = os.environ.get("MODEL", "mistralai/NemoChonk-Nano-95B-A7B-Preview")
 
 
 def run(out, mode, port):

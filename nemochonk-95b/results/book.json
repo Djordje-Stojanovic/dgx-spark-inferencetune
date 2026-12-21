@@ -1,6 +1,10 @@
 {
   "positions": 8192,
-  "mean_kl_lower_bound": 0.045924873585299245,
-  "top1_agreement": 0.8939208984375,
-  "ppl_ratio": 1.019179935559486
+  "mean_kl_lower_bound": 0.01946209806492087,
+  "top1_agreement": 0.932861328125,
+  "top5_agreement": 0.999267578125,
+  "top10_agreement": 1,
+  "top5_overlap": 0.9151611328125,
+  "top10_overlap": 0.91614990234375,
+  "ppl_ratio": 1.0039439238738321
 }

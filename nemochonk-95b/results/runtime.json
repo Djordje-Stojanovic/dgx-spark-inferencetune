@@ -1,6 +1,7 @@
 {
-  "date": "2026-12-21T03:08:24.198411+00:00",
-  "model": "OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored",
+  "date": "2026-12-21T20:32:56.419660+00:00",
+  "model": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+  "model_revision": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
   "server_ids": [
     "nano"
   ],

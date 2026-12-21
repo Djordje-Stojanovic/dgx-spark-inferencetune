@@ -62,7 +62,7 @@ def score(base, book):
 def compare(ref, fast):
     if not ref or [x[0] for x in ref] != [x[0] for x in fast]:
         raise ValueError("Token sequences differ or are empty")
-    kl, agree, delta = [], [], []
+    kl, top1, top5, top10, ov5, ov10, delta = [], [], [], [], [], [], []
     for (_, a, p), (_, b, q) in zip(ref, fast, strict=True):
         shared = sorted(p.keys() & q.keys())
 
@@ -72,11 +72,25 @@ def compare(ref, fast):
             total = math.fsum(vals)
             return [x / total for x in vals]
 
-        kl.append(math.fsum(x * math.log(x/y) for x, y in zip(bins(p), bins(q)) if x))
-        agree.append(max(p, key=p.get) == max(q, key=q.get))
+        kl.append(math.fsum(x * math.log(x / y) for x, y in zip(bins(p), bins(q)) if x))
+        p_rank = sorted(p, key=p.get, reverse=True)
+        q_rank = sorted(q, key=q.get, reverse=True)
+        top1.append(p_rank[0] == q_rank[0])
+        top5.append(p_rank[0] in q_rank[:5])
+        top10.append(p_rank[0] in q_rank[:10])
+        ov5.append(len(set(p_rank[:5]) & set(q_rank[:5])) / 5.0)
+        ov10.append(len(set(p_rank[:10]) & set(q_rank[:10])) / 10.0)
         delta.append(a - b)
-    return dict(positions=len(kl), mean_kl_lower_bound=statistics.mean(kl),
-                top1_agreement=statistics.mean(agree), ppl_ratio=math.exp(statistics.mean(delta)))
+    return dict(
+        positions=len(kl),
+        mean_kl_lower_bound=statistics.mean(kl),
+        top1_agreement=statistics.mean(top1),
+        top5_agreement=statistics.mean(top5),
+        top10_agreement=statistics.mean(top10),
+        top5_overlap=statistics.mean(ov5),
+        top10_overlap=statistics.mean(ov10),
+        ppl_ratio=math.exp(statistics.mean(delta)),
+    )
 
 
 if __name__ == "__main__":

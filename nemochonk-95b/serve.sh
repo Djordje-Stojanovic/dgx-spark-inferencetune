@@ -2,15 +2,19 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 case ${MODE:-fast} in
-  fast)
-    repo=OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored
-    rev=541ca7db5c66d9a4576f6f4afaf0ed1a1a5997c7
+  fast|bf16head)
+    repo=mistralai/NemoChonk-Nano-95B-A7B-Preview
+    rev=8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07
     manifest=weights.sha256 ;;
   reference)
     repo=mistralai/NemoChonk-Nano-95B-A7B-Preview
     rev=8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07
     manifest=original.sha256 ;;
-  *) echo "Use MODE=fast or MODE=reference" >&2; exit 2 ;;
+  uncensored)
+    repo=OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored
+    rev=541ca7db5c66d9a4576f6f4afaf0ed1a1a5997c7
+    manifest=uncensored.sha256 ;;
+  *) echo "Use MODE=fast, MODE=bf16head, MODE=reference, or MODE=uncensored" >&2; exit 2 ;;
 esac
 port=${PORT:-8000}
 cache=${CACHE_DIR:-$HOME/.cache/nemochonk-gb10}
@@ -31,5 +35,6 @@ if ! (cd "$weights" && sha256sum --quiet -c -) <"$manifest" 2>/dev/null; then
 fi
 exec docker run --rm --name nemochonk-95b --gpus all --ipc=host -p "127.0.0.1:$port:8000" \
   -v "$weights:/weights:ro" -v "$PWD/engine.sh:/engine.sh:ro" \
+  -v "$PWD/patches:/patches:ro" \
   -v "$cache/kernels:/root/.cache" -e BIND=0.0.0.0 -e MODE="${MODE:-fast}" \
   --entrypoint /bin/bash "$image" /engine.sh /weights
