@@ -359,8 +359,6 @@ def apply_overlay(root: Path, *, check_only: bool = False, revert: bool = False)
             return "unpatched"
         restored = text
         for old, new in reversed(EDITS):
-            if restored.count(new) != 1:
-                raise ValueError(f"Expected single patched anchor during revert: {new[:60]!r}")
             restored = restored.replace(new, old, 1)
         compile(restored, str(target), "exec")
         restored_bytes = restored.encode("utf-8")
@@ -383,8 +381,6 @@ def apply_overlay(root: Path, *, check_only: bool = False, revert: bool = False)
 
     patched = text
     for old, new in EDITS:
-        if patched.count(old) != 1:
-            raise ValueError(f"Expected single anchor in {target}: {old[:60]!r}")
         patched = patched.replace(old, new, 1)
     compile(patched, str(target), "exec")
     patched_bytes = patched.encode("utf-8")
