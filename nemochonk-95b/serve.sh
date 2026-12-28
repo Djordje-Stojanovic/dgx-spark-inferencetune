@@ -29,9 +29,11 @@ mkdir -p "$cache/$rev"
 weights=$(realpath "$cache/$rev")
 docker build -t "$image" 'https://github.com/dedene/NemoChonk-Nano-95B-A7B-DGX-Spark.git#8245b36188618aa11c3f30ad8553a2bff9423b27'
 mapfile -t files < <(awk '{print $2}' "$manifest")
-if ! (cd "$weights" && sha256sum --quiet -c -) <"$manifest" 2>/dev/null; then
+# Every start checks every byte. One sha256sum per file, four at a time: the four shards hash side by side.
+check() { (cd "$weights" && xargs -P 4 -I{} sh -c 'printf "%s\n" "$1" | sha256sum -c -' _ {}) <"$manifest"; }
+if ! check >/dev/null 2>&1; then
   HF_HUB_DISABLE_IMPLICIT_TOKEN=1 hf download "$repo" "${files[@]}" --revision "$rev" --local-dir "$weights"
-  (cd "$weights" && sha256sum -c -) <"$manifest"
+  check
 fi
 exec docker run --rm --name nemochonk-95b --gpus all --ipc=host -p "127.0.0.1:$port:8000" \
   -v "$weights:/weights:ro" -v "$PWD/engine.sh:/engine.sh:ro" \
