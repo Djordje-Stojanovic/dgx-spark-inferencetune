@@ -81,7 +81,7 @@ cd dgx-spark-inferencetune/nemochonk-95b
 bash serve.sh
 ```
 
-`serve.sh` builds the [pinned GB10 port](https://github.com/dedene/NemoChonk-Nano-95B-A7B-DGX-Spark/tree/8245b36188618aa11c3f30ad8553a2bff9423b27) of [Mistral's vLLM fork](https://github.com/mistral/Mistral5-NemoChonk-Preview/tree/16916ca8d880553d3fa46e40715654c1b6d2f2c3), downloads and SHA-256 checks the seven files in `weights.sha256` (63.29 GB across four shards), mounts the two Python patches in `patches/`, and binds the API to `127.0.0.1:8000`. Set `PORT` to change the port or `CACHE_DIR` to move `~/.cache/nemochonk-gb10`. Press Ctrl+C to stop the container while keeping the cached weights.
+`serve.sh` builds the [pinned GB10 port](https://github.com/dedene/NemoChonk-Nano-95B-A7B-DGX-Spark/tree/8245b36188618aa11c3f30ad8553a2bff9423b27) of [Mistral's vLLM fork](https://github.com/mistral/Mistral5-NemoChonk-Preview/tree/16916ca8d880553d3fa46e40715654c1b6d2f2c3), downloads and SHA-256 checks the seven files in `weights.sha256` (63.29 GB across four shards), mounts the two Python patches in `patches/`, and binds the API to `127.0.0.1:8000`. Set `PORT` to change the port or `CACHE_DIR` to move `~/.cache/nemochonk-gb10`. Press Ctrl+C to stop the container while keeping the cached weights. Every start, including a `MODE` switch, checks all 63 GB again. The four shards are hashed side by side, which took about 20 seconds on a GB10 with a cold file cache (43 seconds one after another).
 
 | Mode | Command | What it runs | Speed (`c1` / `c10` / `100K c10`) | Sherlock KLD |
 |---|---|---|---|---:|
