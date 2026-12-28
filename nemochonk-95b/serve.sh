@@ -2,14 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 case ${MODE:-fast} in
-  fast|bf16head)
+  fast|bf16head|reference)
     repo=mistralai/NemoChonk-Nano-95B-A7B-Preview
     rev=8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07
     manifest=weights.sha256 ;;
-  reference)
-    repo=mistralai/NemoChonk-Nano-95B-A7B-Preview
-    rev=8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07
-    manifest=original.sha256 ;;
   uncensored)
     repo=OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored
     rev=541ca7db5c66d9a4576f6f4afaf0ed1a1a5997c7

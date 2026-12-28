@@ -13,37 +13,22 @@ args=()
 spec_cfg='{"method":"mtp","num_speculative_tokens":2,"num_speculative_tokens_per_batch_size":[[1,4,2],[5,10,1]]}'
 
 case ${MODE:-fast} in
-  fast|uncensored)
+  fast|bf16head|uncensored)
     export VLLM_SPARK_DRAFT_HEAD_QUANT=1
-    config=$(python3 - "$weights/params.json" <<'PY'
+    config=$(python3 - "$weights/params.json" "${MODE:-fast}" <<'PY'
 import json, sys
 with open(sys.argv[1]) as f:
     blocks = [c for c in json.load(f)["hybrid_layer_pattern"] if c in "M*"]
 if len(blocks) != 40 or blocks.count("M") != 32:
     sys.exit("Unexpected checkpoint layout")
 linear = "|".join(str(i) for i, block in enumerate(blocks) if block == "M")
-print(json.dumps({"targets": {
-    rf"re:^language_model\.model\.layers\.({linear})\.self_attn\.(wqkv_gate|o_proj)$": "mxfp8",
-    r"re:^language_model\.model\.layers\.\d+\.mlp\.routed_expert_(down|up)_proj$": "mxfp8",
-    r"re:^language_model\.lm_head$": "fp8_per_channel"
-}}))
-PY
-)
-    spec_cfg='{"method":"mtp","num_speculative_tokens":2,"num_speculative_tokens_per_batch_size":[[1,4,2],[5,10,1]],"draft_lm_head_quantization":"nvfp4"}'
-    args+=(--quantization-config "$config") ;;
-  bf16head)
-    export VLLM_SPARK_DRAFT_HEAD_QUANT=1
-    config=$(python3 - "$weights/params.json" <<'PY'
-import json, sys
-with open(sys.argv[1]) as f:
-    blocks = [c for c in json.load(f)["hybrid_layer_pattern"] if c in "M*"]
-if len(blocks) != 40 or blocks.count("M") != 32:
-    sys.exit("Unexpected checkpoint layout")
-linear = "|".join(str(i) for i, block in enumerate(blocks) if block == "M")
-print(json.dumps({"targets": {
+targets = {
     rf"re:^language_model\.model\.layers\.({linear})\.self_attn\.(wqkv_gate|o_proj)$": "mxfp8",
     r"re:^language_model\.model\.layers\.\d+\.mlp\.routed_expert_(down|up)_proj$": "mxfp8"
-}}))
+}
+if sys.argv[2] != "bf16head":
+    targets[r"re:^language_model\.lm_head$"] = "fp8_per_channel"
+print(json.dumps({"targets": targets}))
 PY
 )
     spec_cfg='{"method":"mtp","num_speculative_tokens":2,"num_speculative_tokens_per_batch_size":[[1,4,2],[5,10,1]],"draft_lm_head_quantization":"nvfp4"}'
