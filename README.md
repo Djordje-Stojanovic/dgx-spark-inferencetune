@@ -2,17 +2,29 @@
 
 # dgx-spark-inferencetune
 
-Fast, reproducible LLM serving recipes for a single NVIDIA DGX Spark (GB10).
-One self-contained folder per model. Zero custom CUDA. Raw `llama-benchy` and quality receipts included.
+Tuned LLM serving recipes for one NVIDIA DGX Spark (GB10, 128 GB).
+One folder per model with solo (`c=1`), batch (`c=10`), and `100K` speed, reference KL logs, zero custom CUDA, and `bash serve.sh`.
 
 [![Spark Arena Mistral 5 Nano](https://img.shields.io/badge/Spark_Arena-Mistral_5_Nano_Live-0f766e?style=flat-square)](https://spark-arena.com/benchmark/sub1797890350828)
 [![Hardware](https://img.shields.io/badge/Hardware-1x_NVIDIA_GB10-76b900?style=flat-square)](#models)
-[![Custom CUDA](https://img.shields.io/badge/Custom_CUDA-0_Lines-1d4ed8?style=flat-square)](#models)
+[![Quality](https://img.shields.io/badge/Quality-KLD_Checked-1d4ed8?style=flat-square)](#models)
 [![License](https://img.shields.io/badge/License-MIT-6b7280?style=flat-square)](LICENSE)
 
-[Copy for your AI agent](#for-your-ai-agent-copy-this) · [Models](#models) · [Mistral 5 Nano 95B](nemochonk-95b/) · [Qwen4 35B A3B](qwen4-35b-a3b/)
+[Live site](https://geldtools.com/inferencetune) · [Models](#models) · [For your AI agent](#for-your-ai-agent-copy-this) · [Mistral 5 Nano 95B](nemochonk-95b/) · [Qwen4 35B A3B](qwen4-35b-a3b/)
 
 </div>
+
+## Models
+
+*Dec 2026 runs on one 128 GB NVIDIA GB10 (ASUS Ascent GX10); zero custom CUDA in the public recipes.*
+
+| Model | Solo (`c=1`) | Batch (`c=10`) | 100K (`c=1`) | 100K (`c=10`) | Quality vs reference | Logs |
+|---|---:|---:|---:|---:|---|---|
+| **Qwen4 35B A3B** | **`100.2`** tok/s | **`284.2`** tok/s | **`85.0`** tok/s | **`196.7`** tok/s | `0.0247` KLD vs BF16, `99.93%` top-5, `16/16` NIAH (up to 248K) | [`qwen4-35b-a3b/`](qwen4-35b-a3b/) |
+| **Mistral 5 Nano 95B** | `49.4` tok/s | **`201.2`** tok/s | `46.2` tok/s | **`138.9`** tok/s | `0.0195` KL lower bound vs stock ref (8,192 Sherlock Holmes tokens), `100%` top-10, `1.0039x` PPL | [`nemochonk-95b/`](nemochonk-95b/) · [Arena](https://spark-arena.com/benchmark/sub1797890350828) |
+| Qwen4 27B | Planned | | | | | `qwen4-27b/` |
+
+Each model uses its own reference test (BF16 for Qwen4; stock released weights for Mistral), so the two KL numbers are per-model checks. Each folder includes pinned container refs, SHA-256 checksums, `bash serve.sh`, and raw CSV/JSON receipts.
 
 ## For your AI agent: copy this
 
@@ -25,10 +37,11 @@ Set up a fast public LLM recipe from https://github.com/Djordje-Stojanovic/dgx-s
    - uname -m && nvidia-smi --query-gpu=name --format=csv,noheader  (expect aarch64 and NVIDIA GB10)
    - df -h ~                                                        (need >= 110 GB for Mistral 5 Nano, >= 60 GB for Qwen4 35B)
    - docker info | grep -i runtime                                  (need Docker with the NVIDIA runtime)
+   - python3 --version && command -v hf                             (Mistral 5 Nano needs Python 3.10+ and Hugging Face CLI for cold download)
    - ss -ltn | grep ':8000 '                                        (check if port 8000 is free)
 
 2. STOP AND ASK ME before downloading weights or starting any container:
-   - Which model folder: `nemochonk-95b` (Mistral 5 Nano 95B, 49.4 tok/s c1 / 201.2 c10 / 138.9 @ 100K c10) or `qwen4-35b-a3b` (Qwen4 35B A3B, 100.2 tok/s c1 / 284.2 c10 / 196.7 @ 100K c10)?
+   - Which model folder: `qwen4-35b-a3b` (Qwen4 35B A3B, 100.2 tok/s c1 / 284.2 c10 / 196.7 @ 100K c10) or `nemochonk-95b` (Mistral 5 Nano 95B, 49.4 tok/s c1 / 201.2 c10 / 138.9 @ 100K c10)?
    - Keep port 8000?
    - Stop any running GPU container first if unified memory is busy?
 
@@ -37,19 +50,11 @@ Set up a fast public LLM recipe from https://github.com/Djordje-Stojanovic/dgx-s
 Rules: never stop, delete, or prune any container, image, or cache without asking first. Stop and show the exact error if a check fails.
 ```
 
-## Models
-
-| Model | Solo (`c=1`) | Batch (`c=10`) | 100K (`c=1`) | 100K (`c=10`) | Quality vs reference | Spark Arena | Recipe |
-|---|---:|---:|---:|---:|---|---|---|
-| **Mistral 5 Nano 95B** | `49.4` tok/s | **`201.2`** tok/s | `46.2` tok/s | **`138.9`** tok/s | `0.0195` KLD, `100%` top-10, `1.0039x` PPL | [sub1797890350828](https://spark-arena.com/benchmark/sub1797890350828) | [`nemochonk-95b/`](nemochonk-95b/) |
-| **Qwen4 35B A3B** | **`100.2`** tok/s | **`284.2`** tok/s | **`85.0`** tok/s | **`196.7`** tok/s | `0.0247` KLD, `99.93%` top-5, `16/16` NIAH | [receipts](qwen4-35b-a3b/receipts/) | [`qwen4-35b-a3b/`](qwen4-35b-a3b/) |
-| Qwen4 27B | Planned | | | | | | `qwen4-27b/` |
-
 ## Manual quick start
 
 ```bash
 git clone https://github.com/Djordje-Stojanovic/dgx-spark-inferencetune.git
-cd dgx-spark-inferencetune/nemochonk-95b   # or qwen4-35b-a3b
+cd dgx-spark-inferencetune/qwen4-35b-a3b   # or nemochonk-95b
 bash serve.sh
 ```
 
@@ -71,7 +76,7 @@ Read [`nemochonk-95b/README.md`](nemochonk-95b/README.md) for setup, quality com
 
 Stock NVFP4/FP8-Attn weights paired with RadixArk DFlash2 (`K=7`) and three small Python vLLM patches. It runs at 100.2 tok/s solo (+62% over the previous Spark Arena record of 61.9), 284.2 tok/s at c=10 (+98%), 85.0 tok/s at 100K c=1 (+119%), and 196.7 tok/s at 100K c=10 (+128%).
 
-The FP8 KV cache holds 2.65M tokens. Verified against official BF16 on a clean GB10, KL divergence is `0.0247`, top-5 match is `99.93%`, and needle recovery passes 16 of 16 tests up to 250K context.
+The FP8 KV cache holds 2.65M tokens. Verified against official BF16 on a clean GB10, KL divergence is `0.0247`, top-5 match is `99.93%`, and needle recovery passes 16 of 16 tests up to 248K context.
 
 [![Qwen4 35B A3B on one DGX Spark vs Spark Arena baselines](qwen4-35b-a3b/benchmark.png)](qwen4-35b-a3b/)
 
